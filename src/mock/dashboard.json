@@ -1,0 +1,14 @@
+{
+  "stats": {
+    "users": 1286,
+    "userDelta": "+18",
+    "risks": 37,
+    "riskPending": 6,
+    "followUps": 12,
+    "completeness": 99.2
+  },
+  "riskEvents": {
+    "peak": 12,
+    "points": [100, 92, 97, 74, 82, 58, 68, 46, 55, 36, 44, 26, 32]
+  }
+}

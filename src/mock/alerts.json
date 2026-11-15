@@ -1,0 +1,28 @@
+{
+  "records": [
+    {
+      "id": "A-1042",
+      "user": "A-1042 · 张",
+      "prosthesis": "小腿 / 接受腔",
+      "riskLevel": "low",
+      "riskLabel": "低",
+      "wearingHours": 18.6
+    },
+    {
+      "id": "A-1087",
+      "user": "A-1087 · 李",
+      "prosthesis": "大腿 / 膝关节",
+      "riskLevel": "medium",
+      "riskLabel": "中",
+      "wearingHours": 22.3
+    },
+    {
+      "id": "A-1131",
+      "user": "A-1131 · 王",
+      "prosthesis": "小腿 / 接受腔",
+      "riskLevel": "low",
+      "riskLabel": "低",
+      "wearingHours": 20.1
+    }
+  ]
+}

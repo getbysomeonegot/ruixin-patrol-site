@@ -1,0 +1,26 @@
+{
+  "devices": [
+    {
+      "id": "RX-0241",
+      "status": "已连接",
+      "battery": 78,
+      "risk": {
+        "level": "low",
+        "label": "低",
+        "note": "未检出高压、异常升温或异常振动。",
+        "updatedSecondsAgo": 12
+      },
+      "metrics": {
+        "pressure": 82,
+        "temperature": 31.2,
+        "vibration": 0.42
+      },
+      "trend": {
+        "label": "24H 压力趋势",
+        "status": "平稳",
+        "points": [24, 22, 25, 18, 21, 15, 19, 12, 16, 13, 17, 11, 14]
+      },
+      "advice": "今日行走时长偏高，晚间可取下清洁接受腔衬垫。"
+    }
+  ]
+}
