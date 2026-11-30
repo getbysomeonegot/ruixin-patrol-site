@@ -4,759 +4,911 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>锐芯智巡 · BLE 监测台（r3）</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232F4A6B'/%3E%3Cpath d='M6 20h4l3-9 4 14 3-8h6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231B4D8F'/%3E%3Cpath d='M6 20h4l3-9 4 14 3-8h6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-:root{
---bg:#F4F4F1; --panel:#FFFFFF; --line:#DCDCD5; --ink:#1C1E1F;
---sub:#62676C; --faint:#9AA0A6;
---accent:#2F4A6B; --ok:#2E6B52; --warn:#96642A; --err:#9C4548;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink)}
-body{
-font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
-font-size:14px;line-height:1.5;padding:0 0 32px;
--webkit-font-smoothing:antialiased;
-}
-.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  :root{
+    --bg:#F3F7FC; --panel:#FFFFFF; --line:#D8E3F0; --ink:#0F1B2D;
+    --sub:#54657D; --faint:#8FA3BA;
+    --accent:#1B4D8F; --ok:#0F766E; --warn:#B45309; --err:#B93C3C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink)}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:14px;line-height:1.5;padding:0 0 32px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 
-/* ===== 顶栏 ===== */
-header{
-position:sticky;top:0;z-index:10;background:rgba(244,244,241,.94);
-border-bottom:1px solid var(--line);backdrop-filter:blur(6px);
-}
-.hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
-.brand svg{flex:none}
-.brand h1{font-size:15px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
-.brand span{font-size:12px;color:var(--faint);border-left:1px solid var(--line);padding-left:8px;white-space:nowrap}
-.conn{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
-.dot.on{background:var(--ok)}
-.dot.err{background:var(--err)}
+  /* ===== 顶栏 ===== */
+  header{
+    position:sticky;top:0;z-index:10;background:rgba(243,247,252,.94);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(6px);
+  }
+  .hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand svg{flex:none}
+  .brand h1{font-size:15px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+  .brand span{font-size:12px;color:var(--faint);border-left:1px solid var(--line);padding-left:8px;white-space:nowrap}
+  .conn{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+  .dot.on{background:var(--ok)}
+  .dot.err{background:var(--err)}
 
-/* ===== 布局 ===== */
-main{max-width:1180px;margin:0 auto;padding:14px 16px 0}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.btn{
-font:inherit;font-size:13px;padding:7px 14px;border-radius:4px;cursor:pointer;
-border:1px solid var(--line);background:var(--panel);color:var(--ink);
-transition:background .12s,border-color .12s;
-}
-.btn:hover:not(:disabled){border-color:#C6C6BE;background:#FBFBF9}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.primary:hover:not(:disabled){background:#3A587C;border-color:#3A587C}
-.btn.cmd-t{background:var(--err);border-color:var(--err);color:#fff}
-.btn.cmd-b{background:var(--warn);border-color:var(--warn);color:#fff}
-.btn.cmd-s{background:var(--accent);border-color:var(--accent);color:#fff}
-.check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding-left:4px}
-.check input{accent-color:var(--accent)}
+  /* ===== 布局 ===== */
+  main{max-width:1180px;margin:0 auto;padding:14px 16px 0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .btn{
+    font:inherit;font-size:13px;padding:7px 14px;border-radius:4px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    transition:background .12s,border-color .12s;
+  }
+  .btn:hover:not(:disabled){border-color:#B9CBDF;background:#F7FAFE}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover:not(:disabled){background:#245FA8;border-color:#245FA8}
+  .btn.cmd-t{background:var(--err);border-color:var(--err);color:#fff}
+  .btn.cmd-b{background:var(--warn);border-color:var(--warn);color:#fff}
+  .btn.cmd-s{background:var(--accent);border-color:var(--accent);color:#fff}
+  .check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);padding-left:4px}
+  .check input{accent-color:var(--accent)}
 
-.banner{
-display:none;margin-bottom:12px;padding:9px 12px;border-radius:4px;
-background:#F6E7E7;border:1px solid #D9B6B7;color:#7E3538;font-size:13px;
-}
-.banner.show{display:block}
+  .banner{
+    display:none;margin-bottom:12px;padding:9px 12px;border-radius:4px;
+    background:#F6E7E7;border:1px solid #D9B6B7;color:#7E3538;font-size:13px;
+  }
+  .banner.show{display:block}
 
-.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px}
-.phead{
-display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);
-font-size:12px;color:var(--sub);letter-spacing:.3px;
-}
-.phead b{color:var(--ink);font-size:13px;font-weight:600;letter-spacing:0}
-.phead .right{margin-left:auto;color:var(--faint);font-size:11px}
-.pbody{padding:12px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:5px}
+  .phead{
+    display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--sub);letter-spacing:.3px;
+  }
+  .phead b{color:var(--ink);font-size:13px;font-weight:600;letter-spacing:0}
+  .phead .right{margin-left:auto;color:var(--faint);font-size:11px}
+  .pbody{padding:12px}
 
-/* ===== 指标 ===== */
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
-.metric{background:var(--panel);padding:11px 12px 12px;min-width:0}
-.metric .k{font-size:11px;color:var(--sub);letter-spacing:.4px;margin-bottom:2px}
-.metric .v{font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.5px}
-.metric .u{font-size:11px;color:var(--faint);margin-left:3px;font-weight:400;letter-spacing:0}
-.metric .n{font-size:11px;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ===== 指标 ===== */
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+  .metric{background:var(--panel);padding:11px 12px 12px;min-width:0}
+  .metric .k{font-size:11px;color:var(--sub);letter-spacing:.4px;margin-bottom:2px}
+  .metric .v{font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.5px}
+  .metric .u{font-size:11px;color:var(--faint);margin-left:3px;font-weight:400;letter-spacing:0}
+  .metric .n{font-size:11px;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.levelrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.pill{padding:3px 11px;border-radius:3px;font-size:12px;font-weight:600;color:#fff;background:var(--faint);letter-spacing:.4px}
-.pill.l0{background:var(--ok)} .pill.l1{background:var(--warn)} .pill.l2{background:var(--err)}
-.levelrow .txt{font-size:13px;color:var(--sub)}
+  .levelrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .pill{padding:3px 11px;border-radius:3px;font-size:12px;font-weight:600;color:#fff;background:var(--faint);letter-spacing:.4px}
+  .pill.l0{background:var(--ok)} .pill.l1{background:var(--warn)} .pill.l2{background:var(--err)}
+  .levelrow .txt{font-size:13px;color:var(--sub)}
 
-.angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
-.ang{background:var(--panel);padding:9px 12px}
-.ang .k{font-size:11px;color:var(--sub)}
-.ang .v{font-size:19px;font-weight:600;letter-spacing:-.3px}
+  /* 跌倒风险：三条分项条 */
+  .riskrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .riskrow .rl{font-size:11px;color:var(--sub);letter-spacing:.4px;flex:none}
+  .rbar{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);flex:none}
+  .rbar .track{width:56px;height:4px;background:#E3EDF8;border-radius:2px;overflow:hidden}
+  .rbar .track i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease-out}
+  .rbar .track i.hot{background:var(--err)}
+  .rhint{margin-left:auto;font-size:11px;color:var(--faint);min-width:0}
+  .metric .v.r-mid{color:var(--warn)}
+  .metric .v.r-hi{color:var(--err)}
 
-/* ===== 图表 ===== */
-.chartbox{padding:8px 12px 10px}
-.charthead{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
-.charthead .t{font-size:12px;color:var(--sub)}
-.charthead .last{margin-left:auto;font-size:12px;color:var(--ink);font-weight:600}
-canvas{display:block;width:100%;height:74px}
+  /* ===== 图表 ===== */
+  .chartbox{padding:8px 12px 10px}
+  .charthead{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+  .charthead .t{font-size:12px;color:var(--sub)}
+  .charthead .last{margin-left:auto;font-size:12px;color:var(--ink);font-weight:600}
+  canvas{display:block;width:100%;height:74px}
 
-/* ===== 诊断 ===== */
-.kv{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;
-padding:5px 0;border-bottom:1px dotted #EDEDE6;font-size:12px}
-.kv:last-child{border-bottom:none}
-.kv .k{color:var(--sub);min-width:0}
-.kv .v{color:var(--ink);font-weight:600;text-align:right;white-space:nowrap}
-.kv .v.ok{color:var(--ok)} .kv .v.warn{color:var(--warn)} .kv .v.err{color:var(--err)}
-.sect{margin:12px 0 4px;font-size:11px;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
-.raw{
-margin-top:8px;background:#FAFAF7;border:1px solid var(--line);border-radius:4px;
-padding:8px;font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;
-color:var(--sub);word-break:break-all;min-height:44px;line-height:1.6;white-space:pre-wrap;
-}
-.verdict{margin-top:10px;padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.5;
-background:#EEF3EF;border:1px solid #C9DACF;color:#2A5C47;display:none}
-.verdict.show{display:block}
-.verdict.bad{background:#F6E7E7;border-color:#D9B6B7;color:#7E3538}
-.verdict.mid{background:#F7EFE3;border-color:#DCC9A9;color:#7A5321}
+  /* ===== 诊断 ===== */
+  .kv{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;
+      padding:5px 0;border-bottom:1px dotted #E6EFF8;font-size:12px}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--sub);min-width:0}
+  .kv .v{color:var(--ink);font-weight:600;text-align:right;white-space:nowrap}
+  .kv .v.ok{color:var(--ok)} .kv .v.warn{color:var(--warn)} .kv .v.err{color:var(--err)}
+  .sect{margin:12px 0 4px;font-size:11px;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+  .raw{
+    margin-top:8px;background:#F6FAFE;border:1px solid var(--line);border-radius:4px;
+    padding:8px;font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;
+    color:var(--sub);word-break:break-all;min-height:44px;line-height:1.6;white-space:pre-wrap;
+  }
+  .verdict{margin-top:10px;padding:8px 10px;border-radius:4px;font-size:12px;line-height:1.5;
+           background:#E8F1FB;border:1px solid #BED6EE;color:#14498A;display:none}
+  .verdict.show{display:block}
+  .verdict.bad{background:#F6E7E7;border-color:#D9B6B7;color:#7E3538}
+  .verdict.mid{background:#F7EFE3;border-color:#DCC9A9;color:#7A5321}
 
-/* ===== 日志 ===== */
-.logwrap{margin-top:12px}
-.log{max-height:210px;overflow:auto;font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;line-height:1.75}
-.lrow{display:flex;gap:10px;padding:1px 2px;border-bottom:1px dotted #F0F0EA}
-.lrow .ts{color:var(--faint);flex:none}
-.lrow .tx{color:var(--sub);min-width:0;word-break:break-all}
-.lrow.bad .tx{color:var(--err)}
-.lrow.sys .tx{color:var(--accent)}
+  /* ===== 日志 ===== */
+  .logwrap{margin-top:12px}
+  .log{max-height:210px;overflow:auto;font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;line-height:1.75}
+  .lrow{display:flex;gap:10px;padding:1px 2px;border-bottom:1px dotted #E6EFF8}
+  .lrow .ts{color:var(--faint);flex:none}
+  .lrow .tx{color:var(--sub);min-width:0;word-break:break-all}
+  .lrow.bad .tx{color:var(--err)}
+  .lrow.sys .tx{color:var(--accent)}
 
-/* ===== 说明 ===== */
-.note{margin-top:12px;font-size:12.5px;color:var(--sub);line-height:1.75}
-.note h3{font-size:12px;color:var(--ink);font-weight:600;margin-bottom:4px;letter-spacing:.3px}
-.note code{font-family:Consolas,"Cascadia Mono",monospace;background:#EFEFEA;padding:1px 5px;border-radius:3px;color:#33383D;font-size:11.5px}
-.note ol{padding-left:18px}
-.note li{margin:2px 0}
+  /* ===== 说明 ===== */
+  .note{margin-top:12px;font-size:12.5px;color:var(--sub);line-height:1.75}
+  .note h3{font-size:12px;color:var(--ink);font-weight:600;margin-bottom:4px;letter-spacing:.3px}
+  .note code{font-family:Consolas,"Cascadia Mono",monospace;background:#E9F1FA;padding:1px 5px;border-radius:3px;color:#1E3A5F;font-size:11.5px}
+  .note ol{padding-left:18px}
+  .note li{margin:2px 0}
 
-@media (max-width:960px){
-.grid{grid-template-columns:1fr}
-}
-@media (max-width:620px){
-.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-.metric .v{font-size:24px}
-.hbar{padding:8px 12px}
-main{padding:12px 12px 0}
-.brand span{display:none}
-}
+  @media (max-width:960px){
+    .grid{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metric .v{font-size:24px}
+    .hbar{padding:8px 12px}
+    main{padding:12px 12px 0}
+    .brand span{display:none}
+  }
 </style>
 </head>
 <body>
 
 <header>
-<div class="hbar">
-<div class="brand">
-<svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
-<rect width="32" height="32" rx="3" fill="#2F4A6B"/>
-<path d="M5 21h4l3-10 4 15 3-9h6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
-</svg>
-<h1>锐芯智巡 · BLE 监测台</h1>
-<span>固件 v4.1.18-r3</span>
-</div>
-<div class="conn"><span class="dot" id="dot"></span><span id="statusText">未连接</span></div>
-</div>
+  <div class="hbar">
+    <div class="brand">
+      <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="3" fill="#1B4D8F"/>
+        <path d="M5 21h4l3-10 4 15 3-9h6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+      </svg>
+      <h1>锐芯智巡 · BLE 监测台</h1>
+      <span>固件 v4.1.18-r3</span>
+    </div>
+    <div class="conn"><span class="dot" id="dot"></span><span id="statusText">未连接</span></div>
+  </div>
 </header>
 
 <main>
-<div class="banner" id="banner"></div>
+  <div class="banner" id="banner"></div>
 
-<div class="toolbar">
-<button class="btn primary" id="btnConnect">连接 ALM-C3</button>
-<button class="btn cmd-t" id="btnT" disabled>T · 3 分钟警报</button>
-<button class="btn cmd-b" id="btnB" disabled>B · 蜂鸣器</button>
-<button class="btn cmd-s" id="btnS" disabled>S · 静音 30s</button>
-<button class="btn" id="btnSim">模拟数据</button>
-<label class="check"><input type="checkbox" id="simTrunc">模拟 20B 截断</label>
-<button class="btn" id="btnCsv" disabled>导出 CSV</button>
-<button class="btn" id="btnClear">清空</button>
-</div>
+  <div class="toolbar">
+    <button class="btn primary" id="btnConnect">连接 ALM-C3</button>
+    <button class="btn cmd-t" id="btnT" disabled>T · 3 分钟警报</button>
+    <button class="btn cmd-b" id="btnB" disabled>B · 蜂鸣器</button>
+    <button class="btn cmd-s" id="btnS" disabled>S · 静音 30s</button>
+    <button class="btn" id="btnSim">模拟数据</button>
+    <label class="check"><input type="checkbox" id="simTrunc">模拟 20B 截断</label>
+    <button class="btn" id="btnCsv" disabled>导出 CSV</button>
+    <button class="btn" id="btnClear">清空</button>
+  </div>
 
-<div class="grid">
-<!-- ===== 左：实时数据 ===== -->
-<section class="panel">
-<div class="phead"><b>实时数据</b><span class="right" id="rateHint">等待首帧</span></div>
+  <div class="grid">
+    <!-- ===== 左：实时数据 ===== -->
+    <section class="panel">
+      <div class="phead"><b>实时数据</b><span class="right" id="rateHint">等待首帧</span></div>
 
-<div class="metrics">
-<div class="metric"><div class="k">压力</div><div class="v num" id="vP">—<span class="u">kg</span></div><div class="n" id="nP">量程 0–7 kg</div></div>
-<div class="metric"><div class="k">温度</div><div class="v num" id="vT">—<span class="u">℃</span></div><div class="n" id="nT">NTC 3 点均值</div></div>
-<div class="metric"><div class="k">振动 RMS</div><div class="v num" id="vV">—<span class="u">g</span></div><div class="n" id="nV">基准下限 0.02 g</div></div>
-<div class="metric"><div class="k">跌倒概率 R</div><div class="v num" id="vR">—</div><div class="n" id="nR">r3 不提供此字段</div></div>
-</div>
+      <div class="metrics">
+        <div class="metric"><div class="k">压力</div><div class="v num" id="vP">—<span class="u">kg</span></div><div class="n" id="nP">量程 0–7 kg</div></div>
+        <div class="metric"><div class="k">温度</div><div class="v num" id="vT">—<span class="u">℃</span></div><div class="n" id="nT">NTC 3 点均值</div></div>
+        <div class="metric"><div class="k">振动 RMS</div><div class="v num" id="vV">—<span class="u">g</span></div><div class="n" id="nV">基准下限 0.02 g</div></div>
+        <div class="metric"><div class="k">跌倒概率 R</div><div class="v num" id="vR">—<span class="u">%</span></div><div class="n" id="nR">页面启发式计算</div></div>
+      </div>
 
-<div class="levelrow">
-<span class="pill" id="pill">无数据</span>
-<span class="txt" id="levelTxt">连接后每 200 ms 刷新一次</span>
-</div>
+      <div class="levelrow">
+        <span class="pill" id="pill">无数据</span>
+        <span class="txt" id="levelTxt">连接后每 200 ms 刷新一次</span>
+      </div>
 
-<div class="angles">
-<div class="ang"><div class="k">倾角 X</div><div class="v num" id="vAX">—</div></div>
-<div class="ang"><div class="k">倾角 Y</div><div class="v num" id="vAY">—</div></div>
-<div class="ang"><div class="k">倾角 Z</div><div class="v num" id="vAZ">—</div></div>
-</div>
+      <div class="riskrow">
+        <span class="rl">跌倒风险构成</span>
+        <div class="rbar"><span>冲击</span><div class="track"><i id="rImp"></i></div></div>
+        <div class="rbar"><span>姿态</span><div class="track"><i id="rPos"></i></div></div>
+        <div class="rbar"><span>静止</span><div class="track"><i id="rStl"></i></div></div>
+        <span class="rhint" id="rHint">未检测到冲击事件</span>
+      </div>
 
-<div class="chartbox">
-<div class="charthead"><span class="t">压力 kg</span><span class="last num" id="lastP">—</span></div>
-<canvas id="cP"></canvas>
-</div>
-<div class="chartbox" style="border-top:1px solid var(--line)">
-<div class="charthead"><span class="t">温度 ℃</span><span class="last num" id="lastT">—</span></div>
-<canvas id="cT"></canvas>
-</div>
-<div class="chartbox" style="border-top:1px solid var(--line)">
-<div class="charthead"><span class="t">振动 g</span><span class="last num" id="lastV">—</span></div>
-<canvas id="cV"></canvas>
-</div>
-</section>
+      <div class="chartbox">
+        <div class="charthead"><span class="t">压力 kg</span><span class="last num" id="lastP">—</span></div>
+        <canvas id="cP"></canvas>
+      </div>
+      <div class="chartbox" style="border-top:1px solid var(--line)">
+        <div class="charthead"><span class="t">温度 ℃</span><span class="last num" id="lastT">—</span></div>
+        <canvas id="cT"></canvas>
+      </div>
+      <div class="chartbox" style="border-top:1px solid var(--line)">
+        <div class="charthead"><span class="t">振动 g</span><span class="last num" id="lastV">—</span></div>
+        <canvas id="cV"></canvas>
+      </div>
+    </section>
 
-<!-- ===== 右：链路诊断 ===== -->
-<aside class="panel">
-<div class="phead"><b>链路诊断</b><span class="right">判 MTU / 帧完整性</span></div>
-<div class="pbody">
-<div class="sect">接收统计</div>
-<div class="kv"><span class="k">累计字节</span><span class="v num" id="dBytes">0</span></div>
-<div class="kv"><span class="k">通知包数</span><span class="v num" id="dPkts">0</span></div>
-<div class="kv"><span class="k">解析成功帧</span><span class="v num" id="dFrames">0</span></div>
-<div class="kv"><span class="k">坏帧 / 残帧 / 溢出</span><span class="v num" id="dBad">0 / 0 / 0</span></div>
+    <!-- ===== 右：链路诊断 ===== -->
+    <aside class="panel">
+      <div class="phead"><b>链路诊断</b><span class="right">判 MTU / 帧完整性</span></div>
+      <div class="pbody">
+        <div class="sect">接收统计</div>
+        <div class="kv"><span class="k">累计字节</span><span class="v num" id="dBytes">0</span></div>
+        <div class="kv"><span class="k">通知包数</span><span class="v num" id="dPkts">0</span></div>
+        <div class="kv"><span class="k">解析成功帧</span><span class="v num" id="dFrames">0</span></div>
+        <div class="kv"><span class="k">坏帧 / 残帧 / 溢出</span><span class="v num" id="dBad">0 / 0 / 0</span></div>
 
-<div class="sect">时序</div>
-<div class="kv"><span class="k">实际帧间隔</span><span class="v num" id="dInterval">—</span></div>
-<div class="kv"><span class="k">平均帧长</span><span class="v num" id="dLen">—</span></div>
-<div class="kv"><span class="k">单包长度范围</span><span class="v num" id="dPkt">—</span></div>
+        <div class="sect">时序</div>
+        <div class="kv"><span class="k">实际帧间隔</span><span class="v num" id="dInterval">—</span></div>
+        <div class="kv"><span class="k">平均帧长</span><span class="v num" id="dLen">—</span></div>
+        <div class="kv"><span class="k">单包长度范围</span><span class="v num" id="dPkt">—</span></div>
 
-<div class="sect">最后一包原文</div>
-<div class="raw" id="dRaw">尚无数据</div>
+        <div class="sect">最后一包原文</div>
+        <div class="raw" id="dRaw">尚无数据</div>
 
-<div class="verdict" id="verdict"></div>
-</div>
-</aside>
-</div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </aside>
+  </div>
 
-<section class="panel logwrap">
-<div class="phead"><b>原始日志</b><span class="right" id="logCount">0 行</span></div>
-<div class="pbody" style="padding:6px 12px">
-<div class="log" id="log"></div>
-</div>
-</section>
+  <section class="panel logwrap">
+    <div class="phead"><b>原始日志</b><span class="right" id="logCount">0 行</span></div>
+    <div class="pbody" style="padding:6px 12px">
+      <div class="log" id="log"></div>
+    </div>
+  </section>
 
-<section class="panel note" style="padding:12px 14px">
-<h3>怎么用</h3>
-<ol>
-<li>本目录起服务：<code>python -m http.server 8000</code>，用 Chrome / Edge 打开 <code>http://localhost:8000/ble_monitor_r3.html</code>。file:// 下浏览器禁用 Web Bluetooth，页面会红条提示。</li>
-<li>上电后约 12 秒才开广播（校准 10s + 基线 2s），串口出现「BLE 已广播」后再点连接，否则搜不到 ALM-C3。</li>
-<li>没有硬件时点「模拟数据」跑通解析与绘图；勾选「模拟 20B 截断」可复现 MTU=23 时的无帧现象。</li>
-</ol>
-<h3 style="margin-top:10px">判据</h3>
-<ol>
-<li>r3 帧为 <code>P:5.2 T:36.8 V:0.12 L:1 A:12.3/45.6/7.8\n</code>，约 40 字节，需 ATT MTU ≥ 43。</li>
-<li>单包长度若稳定在 20 B、且一帧都解析不出，就是 MTU 停在 23，固件 <code>notify()</code> 不分片、帧被截断。</li>
-<li>帧间隔应≈200 ms。明显小于 200 表示有粘包，页面按 <code>\n</code> 拆分，不会误判。</li>
-<li>BLE 帧不含故障位：串口显示 <code>MPU:FAIL</code> 时，本页角度仍为 0.0，压力/温度为保持值，不能当正常读数。</li>
-</ol>
-</section>
+  <section class="panel note" style="padding:12px 14px">
+    <h3>怎么用</h3>
+    <ol>
+      <li>本目录起服务：<code>python -m http.server 8000</code>，用 Chrome / Edge 打开 <code>http://localhost:8000/ble-monitor.html</code>。file:// 下浏览器禁用 Web Bluetooth，页面会红条提示。</li>
+      <li>上电后约 12 秒才开广播（校准 10s + 基线 2s），串口出现「BLE 已广播」后再点连接，否则搜不到 ALM-C3。</li>
+      <li>没有硬件时点「模拟数据」跑通解析与绘图；勾选「模拟 20B 截断」可复现 MTU=23 时的无帧现象。</li>
+    </ol>
+    <h3 style="margin-top:10px">判据</h3>
+    <ol>
+      <li>r3 帧为 <code>P:5.2 T:36.8 V:0.12 L:1 A:12.3/45.6/7.8\n</code>，约 40 字节，需 ATT MTU ≥ 43。A 字段只在页面内部参与跌倒概率，不再显示。</li>
+      <li>单包长度若稳定在 20 B、且一帧都解析不出，就是 MTU 停在 23，固件 <code>notify()</code> 不分片、帧被截断。</li>
+      <li>帧间隔应≈200 ms。明显小于 200 表示有粘包，页面按 <code>\n</code> 拆分，不会误判。</li>
+      <li>BLE 帧不含故障位：串口显示 <code>MPU:FAIL</code> 时，振动与跌倒概率都会失真，压力/温度为保持值，不能当正常读数。</li>
+    </ol>
+    <h3 style="margin-top:10px">跌倒概率口径</h3>
+    <ol>
+      <li>页面自行计算，不读帧里的 R 字段。冲击 = 振动 RMS 超自适应基线 3 倍且 ≥0.20 g；姿态 = 冲击后 2 s 内 X/Y 角变化幅度；静止 = 冲击后 2–5 s 振动回落到 0.06 g 以下。</li>
+      <li>权重为冲击 55 + 姿态 35 + 静止 22（静止加成要求 X/Y 变化 ≥20°，只被撞一下不算跌倒），总分封顶 100%。≥60 高风险，25–59 中等，&lt;25 低。</li>
+      <li>这是工程启发式，不是经过标注数据验证的跌倒模型；Z 轴积分漂移不参与计算，仅供联调时观察趋势。</li>
+      <li>R 与固件 L 等级相互独立：跌倒后压力/温度/振动可能都正常（显示 L0），但 R 仍会升高，两者各按自己的口径读。</li>
+    </ol>
+  </section>
 </main>
 
 <script>
 (function () {
-"use strict";
+  "use strict";
 
-var SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb";
-var NOTIFY_UUID = "0000fff1-0000-1000-8000-00805f9b34fb";
-var CMD_UUID = "0000fff2-0000-1000-8000-00805f9b34fb";
+  var SERVICE_UUID = "0000fff0-0000-1000-8000-00805f9b34fb";
+  var NOTIFY_UUID  = "0000fff1-0000-1000-8000-00805f9b34fb";
+  var CMD_UUID     = "0000fff2-0000-1000-8000-00805f9b34fb";
 
-// 严格匹配 r3：P/T/V/L 必需，A 可选，R 可选（v4.1.19+ 才有）
-var RE = /^P:([0-9]+(?:\.[0-9]+)?)\s+T:(-?[0-9]+(?:\.[0-9]+)?)\s+V:([0-9]+(?:\.[0-9]+)?)\s+L:([0-9])(?:\s+A:(-?[0-9]+(?:\.[0-9]+)?)\/(-?[0-9]+(?:\.[0-9]+)?)\/(-?[0-9]+(?:\.[0-9]+)?))?(?:\s+R:([0-9]+))?$/;
+  // 严格匹配 r3：P/T/V/L 必需，A 可选，R 可选（v4.1.19+ 才有）
+  var RE = /^P:([0-9]+(?:\.[0-9]+)?)\s+T:(-?[0-9]+(?:\.[0-9]+)?)\s+V:([0-9]+(?:\.[0-9]+)?)\s+L:([0-9])(?:\s+A:(-?[0-9]+(?:\.[0-9]+)?)\/(-?[0-9]+(?:\.[0-9]+)?)\/(-?[0-9]+(?:\.[0-9]+)?))?(?:\s+R:([0-9]+))?$/;
 
-var S = {
-device:null, server:null, notify:null, cmd:null, connected:false,
-frames:0, bad:0, bytes:0, pkts:0, tail:0, ovf:0,
-pktLens:[], intervals:[], samples:[], logs:0,
-buf:"", bufStart:0, lastFeed:0, lastFrameAt:0,
-lastPkt:"", lastPktLen:0, simTimer:null, simStart:0
-};
+  var S = {
+    device:null, server:null, notify:null, cmd:null, connected:false,
+    frames:0, bad:0, bytes:0, pkts:0, tail:0, ovf:0,
+    pktLens:[], intervals:[], samples:[], logs:0,
+    buf:"", bufStart:0, lastFeed:0, lastFrameAt:0,
+    lastPkt:"", lastPktLen:0, simTimer:null, simStart:0
+  };
 
-var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return document.getElementById(id); };
 
-function log(msg, cls) {
-var box = $("log");
-var row = document.createElement("div");
-row.className = "lrow" + (cls ? " " + cls : "");
-var d = new Date();
-var ts = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") + ":" +
-String(d.getSeconds()).padStart(2,"0") + "." + String(d.getMilliseconds()).padStart(3,"0");
-var a = document.createElement("span"); a.className = "ts"; a.textContent = ts;
-var b = document.createElement("span"); b.className = "tx"; b.textContent = msg;
-row.appendChild(a); row.appendChild(b);
-box.appendChild(row);
-while (box.children.length > 300) box.removeChild(box.firstChild);
-box.scrollTop = box.scrollHeight;
-S.logs++;
-$("logCount").textContent = S.logs + " 行";
-}
+  function log(msg, cls) {
+    var box = $("log");
+    var row = document.createElement("div");
+    row.className = "lrow" + (cls ? " " + cls : "");
+    var d = new Date();
+    var ts = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0") + ":" +
+             String(d.getSeconds()).padStart(2,"0") + "." + String(d.getMilliseconds()).padStart(3,"0");
+    var a = document.createElement("span"); a.className = "ts"; a.textContent = ts;
+    var b = document.createElement("span"); b.className = "tx"; b.textContent = msg;
+    row.appendChild(a); row.appendChild(b);
+    box.appendChild(row);
+    while (box.children.length > 300) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+    S.logs++;
+    $("logCount").textContent = S.logs + " 行";
+  }
 
-function banner(text) {
-var el = $("banner");
-if (!text) { el.className = "banner"; el.textContent = ""; return; }
-el.textContent = text; el.className = "banner show";
-}
+  function banner(text) {
+    var el = $("banner");
+    if (!text) { el.className = "banner"; el.textContent = ""; return; }
+    el.textContent = text; el.className = "banner show";
+  }
 
-function setStatus(text, mode) {
-$("statusText").textContent = text;
-$("dot").className = "dot" + (mode ? " " + mode : "");
-}
+  function setStatus(text, mode) {
+    $("statusText").textContent = text;
+    $("dot").className = "dot" + (mode ? " " + mode : "");
+  }
 
-// ---------- 帧缓冲：按 \n 切帧；缓冲首字节超过 1s 没等到 \n 就判残帧 ----------
-function feed(text) {
-if (!S.buf) S.bufStart = performance.now(); // 记"这串残字节"的起点，不能用收包时间
-S.buf += text;
-if (S.buf.length > 600) { S.buf = S.buf.slice(-200); S.ovf++; }
-var i;
-while ((i = S.buf.indexOf("\n")) >= 0) {
-var line = S.buf.slice(0, i).trim();
-S.buf = S.buf.slice(i + 1);
-if (line) handleFrame(line);
-}
-if (!S.buf) S.bufStart = 0;
-}
+  // ---------- 跌倒风险：页面侧工程启发式（非临床模型，未做验证） ----------
+  // 只吃 r3 帧已有字段：V（振动 RMS）+ A（三轴积分角，仅取 X/Y；Z 纯陀螺积分会漂移，不参与）
+  // 三段判据：冲击（V 相对基线突增）→ 姿态突变（事件窗口内 X/Y 大幅变化）→ 冲击后静止（振动回落）
+  var FK = {
+    base: 0.02, baseMax: 0.15,     // 自适应振动基线，钳在 0.02~0.15 g
+    peak: 0, eventAt: 0, eventOn: false,
+    refX: null, refY: null, dAng: 0,
+    still: false, stillAt: 0,
+    score: 0, imp: 0, pos: 0, stl: 0
+  };
 
-function handleFrame(line) {
-var m = RE.exec(line);
-if (!m) {
-S.bad++;
-log("坏帧 " + line, "bad");
-renderDiag();
-return;
-}
-var now = performance.now();
-if (S.lastFrameAt) {
-S.intervals.push(now - S.lastFrameAt);
-if (S.intervals.length > 60) S.intervals.shift();
-}
-S.lastFrameAt = now;
-S.frames++;
+  function clampScore(x) { return x < 0 ? 0 : (x > 100 ? 100 : x); }
 
-var s = {
-wall: Date.now(), t: now,
-p: +m[1], temp: +m[2], v: +m[3], l: +m[4],
-ax: m[5] != null ? +m[5] : null,
-ay: m[6] != null ? +m[6] : null,
-az: m[7] != null ? +m[7] : null,
-r: m[8] != null ? +m[8] : null,
-raw: line, len: line.length
-};
-S.samples.push(s);
-while (S.samples.length > 900) S.samples.shift();
+  // 取 beforeT 之前最近一帧的角度，作为"冲击前姿态"参考
+  function angleRef(beforeT) {
+    for (var i = S.samples.length - 1; i >= 0; i--) {
+      var q = S.samples[i];
+      if (q.t > beforeT) continue;
+      if (q.ax == null || q.ay == null) return null;
+      return q;
+    }
+    return null;
+  }
 
-renderLive(s);
-renderDiag();
-log(line);
-}
+  function fallRisk(s, now) {
+    var v = s.v;
 
-// 缓冲里攒了 1s 还没出现 \n，就是被截断/丢包的证据（按首字节计时，不随收包刷新）
-setInterval(function () {
-if (S.buf && S.bufStart && performance.now() - S.bufStart > 1000) {
-log("残帧丢弃（1s 未收到 \\n）：" + S.buf.slice(0, 40), "bad");
-S.buf = ""; S.bufStart = 0; S.tail++;
-renderDiag();
-}
-}, 500);
+    // 1. 基线自适应：仅低振、L0、无事件时慢速跟随；遇到冲击立即停止更新，避免被自己抬高
+    if (!FK.eventOn && s.l === 0 && v < 0.10) {
+      FK.base = FK.base * 0.97 + v * 0.03;
+      if (FK.base < 0.02) FK.base = 0.02;
+      if (FK.base > FK.baseMax) FK.base = FK.baseMax;
+    }
 
-// ---------- 渲染：实时 ----------
-function fmt(x, n) { return x == null ? "—" : x.toFixed(n); }
+    // 2. 冲击触发：V ≥ max(3×基线, 0.20 g)
+    var trig = Math.max(FK.base * 3, 0.20);
+    if (v >= trig) {
+      var fresh = !FK.eventOn || (now - FK.eventAt) > 3000;
+      if (fresh) {
+        FK.eventAt = now; FK.eventOn = true;
+        FK.peak = v; FK.dAng = 0; FK.still = false;
+        var ref = angleRef(now - 1200);
+        FK.refX = ref ? ref.ax : s.ax;
+        FK.refY = ref ? ref.ay : s.ay;
+      } else if (v > FK.peak) {
+        FK.peak = v;
+      }
+      // 姿态突变只在事件后 2s 内累计，避开坐下/起身这类慢动作
+      if (FK.refX != null && s.ax != null && (now - FK.eventAt) <= 2000) {
+        var dx = Math.abs(s.ax - FK.refX);
+        var dy = Math.abs(s.ay - FK.refY);
+        var d = dx > dy ? dx : dy;
+        if (d > FK.dAng) FK.dAng = d;
+      }
+    }
 
-function renderLive(s) {
-$("vP").innerHTML = fmt(s.p, 1) + '<span class="u">kg</span>';
-$("vT").innerHTML = fmt(s.temp, 1) + '<span class="u">℃</span>';
-$("vV").innerHTML = fmt(s.v, 2) + '<span class="u">g</span>';
-$("vR").textContent = s.r == null ? "—" : String(s.r);
-$("nR").textContent = s.r == null ? "r3 不提供此字段" : "固件已给出概率";
+    // 3. 冲击后静止：事件后 2~5s 内振动回落到阈值下，视为倒地不动
+    if (FK.eventOn) {
+      var after = now - FK.eventAt;
+      if (after >= 2000 && after <= 5000 && !FK.still) {
+        if (v < Math.max(0.06, FK.base * 2)) { FK.still = true; FK.stillAt = now; }
+      }
+      if (after > 6000) { FK.eventOn = false; FK.still = false; FK.dAng = 0; }
+    }
 
-$("lastP").textContent = fmt(s.p, 1) + " kg";
-$("lastT").textContent = fmt(s.temp, 1) + " ℃";
-$("lastV").textContent = fmt(s.v, 2) + " g";
+    // 4. 打分：冲击 55 + 姿态 35 + 静止 22，上限 100
+    // 静止加成要求姿态同时突变（≥20°）：只有冲击后回落的"被撞一下"不按倒地计
+    var live = FK.eventOn || (now - FK.eventAt) <= 6000;
+    var ratio = FK.base > 0 ? FK.peak / FK.base : 0;
+    var imp = live ? clampScore((ratio - 2) / 6 * 100) : 0;
+    var pos = live ? clampScore((FK.dAng - 15) / 60 * 100) : 0;
+    var stillCounts = FK.still && FK.dAng >= 20;
+    var stl = stillCounts ? 100 : 0;
+    var raw = imp * 0.55 + pos * 0.35 + (stillCounts ? 22 : 0);
+    if (raw > 100) raw = 100;
 
-$("vAX").textContent = fmt(s.ax, 1) + (s.ax == null ? "" : "°");
-$("vAY").textContent = fmt(s.ay, 1) + (s.ay == null ? "" : "°");
-$("vAZ").textContent = fmt(s.az, 1) + (s.az == null ? "" : "°");
+    FK.imp = imp; FK.pos = pos; FK.stl = stl;
+    // 上升立即跟随，下降按 0.98/帧 缓降（200 ms/帧≈每秒 5 帧，半衰期约 7 s），避免读数闪跳
+    FK.score = raw > FK.score ? raw : FK.score * 0.98;
+    if (FK.score < 0.5) FK.score = 0;
+    s.rc = Math.round(FK.score);   // 逐帧结果写回样本，供 CSV 追溯
 
-var pill = $("pill"), txt = $("levelTxt");
-if (s.l === 0) { pill.className = "pill l0"; pill.textContent = "L0 正常"; txt.textContent = "压力 / 温度 / 振动均在安全区间"; }
-else if (s.l === 1) { pill.className = "pill l1"; pill.textContent = "L1 提醒"; txt.textContent = "已进入预警区间，建议调整佩戴或查看皮肤"; }
-else if (s.l === 2) { pill.className = "pill l2"; pill.textContent = "L2 告警"; txt.textContent = "高风险，立即卸下假肢并检查承重部位"; }
-else { pill.className = "pill"; pill.textContent = "L" + s.l; txt.textContent = "固件返回了未知等级"; }
+    renderRisk();
+  }
 
-$("nP").textContent = s.p >= 6.9 ? "接近钳位上限 7 kg" : "量程 0–7 kg";
-$("nT").textContent = s.temp >= 39 ? "超过 L2 阈值 39℃" : (s.temp >= 37.5 ? "超过 L1 阈值 37.5℃" : "NTC 3 点均值");
+  function renderRisk() {
+    var R = Math.round(FK.score);
+    var hi = R >= 60, mid = R >= 25 && R < 60;
+    $("vR").innerHTML = R + '<span class="u">%</span>';
+    $("vR").className = "v num" + (hi ? " r-hi" : (mid ? " r-mid" : ""));
+    $("nR").textContent = hi ? "高风险 · 建议立即核查" : (mid ? "中等风险 · 继续观察" : "低风险");
 
-drawCharts();
-}
+    $("rImp").style.width = Math.round(FK.imp) + "%";
+    $("rPos").style.width = Math.round(FK.pos) + "%";
+    $("rStl").style.width = Math.round(FK.stl) + "%";
+    $("rImp").className = FK.imp >= 60 ? "hot" : "";
+    $("rPos").className = FK.pos >= 60 ? "hot" : "";
+    $("rStl").className = FK.stl >= 100 ? "hot" : "";
 
-// ---------- 渲染：曲线 ----------
-function drawChart(cv, key, lo, hi, color, unit) {
-var ctx = cv.getContext("2d");
-var dpr = window.devicePixelRatio || 1;
-var W = cv.clientWidth || 300, H = cv.clientHeight || 74;
-if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-}
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-ctx.clearRect(0, 0, W, H);
+    var hint;
+    if (FK.eventOn) {
+      if (R >= 60) hint = FK.dAng >= 20 ? "冲击 + 姿态突变，疑似跌倒" : "强冲击，姿态未突变";
+      else if (FK.still && FK.dAng >= 20) hint = "检测到冲击后静止";
+      else if (FK.still) hint = "撞击后静止，姿态未突变";
+      else hint = "冲击事件跟踪中";
+    } else if (R > 0) {
+      hint = "上次事件已结束，风险衰减中";
+    } else {
+      hint = "未检测到冲击事件";
+    }
+    $("rHint").textContent = hint;
+  }
 
-// 网格（4 条横线）
-ctx.strokeStyle = "#E9E9E2"; ctx.lineWidth = 1;
-for (var g = 0; g <= 3; g++) {
-var gy = Math.round((H - 8) * (g / 3)) + 4.5;
-ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-}
+  // ---------- 帧缓冲：按 \n 切帧；缓冲首字节超过 1s 没等到 \n 就判残帧 ----------
+  function feed(text) {
+    if (!S.buf) S.bufStart = performance.now();   // 记"这串残字节"的起点，不能用收包时间
+    S.buf += text;
+    if (S.buf.length > 600) { S.buf = S.buf.slice(-200); S.ovf++; }
+    var i;
+    while ((i = S.buf.indexOf("\n")) >= 0) {
+      var line = S.buf.slice(0, i).trim();
+      S.buf = S.buf.slice(i + 1);
+      if (line) handleFrame(line);
+    }
+    if (!S.buf) S.bufStart = 0;
+  }
 
-var now = performance.now();
-// 刚启动时按"已有数据跨度"取窗口，避免前 60 秒曲线全挤在右边缘
-var win = 60000;
-if (S.samples.length) {
-var span = now - S.samples[0].t;
-if (span < 60000) win = Math.max(5000, span + 1500);
-}
-var x0 = now - win;
-var pts = [];
-for (var i = 0; i < S.samples.length; i++) {
-if (S.samples[i].t >= x0) pts.push(S.samples[i]);
-}
-if (pts.length < 2) {
-ctx.fillStyle = "#A6ABA9"; ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
-ctx.fillText("等待数据…", 2, H / 2 + 4);
-return;
-}
+  function handleFrame(line) {
+    var m = RE.exec(line);
+    if (!m) {
+      S.bad++;
+      log("坏帧 " + line, "bad");
+      renderDiag();
+      return;
+    }
+    var now = performance.now();
+    if (S.lastFrameAt) {
+      S.intervals.push(now - S.lastFrameAt);
+      if (S.intervals.length > 60) S.intervals.shift();
+    }
+    S.lastFrameAt = now;
+    S.frames++;
 
-function px(t) { return (t - x0) / win * W; }
-function py(v) {
-var r = (v - lo) / (hi - lo);
-if (r < 0) r = 0; if (r > 1) r = 1;
-return H - 6 - r * (H - 12);
-}
+    var s = {
+      wall: Date.now(), t: now,
+      p: +m[1], temp: +m[2], v: +m[3], l: +m[4],
+      ax: m[5] != null ? +m[5] : null,
+      ay: m[6] != null ? +m[6] : null,
+      az: m[7] != null ? +m[7] : null,
+      r:  m[8] != null ? +m[8] : null,
+      raw: line, len: line.length
+    };
+    S.samples.push(s);
+    while (S.samples.length > 900) S.samples.shift();
 
-ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
-ctx.beginPath();
-var started = false, latest = null;
-for (var k = 0; k < pts.length; k++) {
-var val = pts[k][key];
-if (val == null) continue;
-var X = px(pts[k].t), Y = py(val);
-if (!started) { ctx.moveTo(X, Y); started = true; } else { ctx.lineTo(X, Y); }
-latest = { x: X, y: Y, v: val };
-}
-ctx.stroke();
+    fallRisk(s, now);
+    renderLive(s);
+    renderDiag();
+    log(line);
+  }
 
-if (latest) {
-ctx.fillStyle = color;
-ctx.beginPath(); ctx.arc(latest.x, latest.y, 2.4, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = "#9AA0A6"; ctx.font = '10px "Segoe UI",sans-serif';
-ctx.fillText(hi + "", 2, 11);
-ctx.fillText(lo + "", 2, H - 2);
-}
-}
+  // 缓冲里攒了 1s 还没出现 \n，就是被截断/丢包的证据（按首字节计时，不随收包刷新）
+  setInterval(function () {
+    if (S.buf && S.bufStart && performance.now() - S.bufStart > 1000) {
+      log("残帧丢弃（1s 未收到 \\n）：" + S.buf.slice(0, 40), "bad");
+      S.buf = ""; S.bufStart = 0; S.tail++;
+      renderDiag();
+    }
+  }, 500);
 
-function drawCharts() {
-drawChart($("cP"), "p", 0, 7.5, "#9C4548");
-drawChart($("cT"), "temp", 30, 42, "#96642A");
-drawChart($("cV"), "v", 0, 0.8, "#2F4A6B");
-}
+  // ---------- 渲染：实时 ----------
+  function fmt(x, n) { return x == null ? "—" : x.toFixed(n); }
 
-// ---------- 渲染：诊断 ----------
-function avg(arr) {
-if (!arr.length) return null;
-var s = 0; for (var i = 0; i < arr.length; i++) s += arr[i];
-return s / arr.length;
-}
+  function renderLive(s) {
+    $("vP").innerHTML = fmt(s.p, 1) + '<span class="u">kg</span>';
+    $("vT").innerHTML = fmt(s.temp, 1) + '<span class="u">℃</span>';
+    $("vV").innerHTML = fmt(s.v, 2) + '<span class="u">g</span>';
 
-function renderDiag() {
-$("dBytes").textContent = S.bytes;
-$("dPkts").textContent = S.pkts;
-$("dFrames").textContent = S.frames;
-$("dBad").textContent = S.bad + " / " + S.tail + " / " + S.ovf;
+    $("lastP").textContent = fmt(s.p, 1) + " kg";
+    $("lastT").textContent = fmt(s.temp, 1) + " ℃";
+    $("lastV").textContent = fmt(s.v, 2) + " g";
 
-var iv = avg(S.intervals);
-$("dInterval").textContent = iv == null ? "—" : Math.round(iv) + " ms";
+    var pill = $("pill"), txt = $("levelTxt");
+    if (s.l === 0)      { pill.className = "pill l0"; pill.textContent = "L0 正常"; txt.textContent = "压力 / 温度 / 振动均在安全区间"; }
+    else if (s.l === 1) { pill.className = "pill l1"; pill.textContent = "L1 提醒"; txt.textContent = "已进入预警区间，建议调整佩戴或查看皮肤"; }
+    else if (s.l === 2) { pill.className = "pill l2"; pill.textContent = "L2 告警"; txt.textContent = "高风险，立即卸下假肢并检查承重部位"; }
+    else                { pill.className = "pill";    pill.textContent = "L" + s.l; txt.textContent = "固件返回了未知等级"; }
 
-var lens = S.samples.slice(-25).map(function (s) { return s.len; });
-var al = avg(lens);
-// s.len 是帧文本长度，空中包还要加 '\n'，统一按含帧尾显示
-$("dLen").textContent = al == null ? "—" : Math.round(al + 1) + " B";
+    $("nP").textContent = s.p >= 6.9 ? "接近钳位上限 7 kg" : "量程 0–7 kg";
+    $("nT").textContent = s.temp >= 39 ? "超过 L2 阈值 39℃" : (s.temp >= 37.5 ? "超过 L1 阈值 37.5℃" : "NTC 3 点均值");
 
-if (S.pktLens.length) {
-var mn = Math.min.apply(null, S.pktLens), mx = Math.max.apply(null, S.pktLens);
-$("dPkt").textContent = (mn === mx ? mn : mn + "–" + mx) + " B";
-} else {
-$("dPkt").textContent = "—";
-}
+    drawCharts();
+  }
 
-$("dRaw").textContent = S.lastPkt
-? S.lastPktLen + " B\n" + S.lastPkt
-: "尚无数据";
+  // ---------- 渲染：曲线 ----------
+  function drawChart(cv, key, lo, hi, color, unit) {
+    var ctx = cv.getContext("2d");
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth || 300, H = cv.clientHeight || 74;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
 
-// 帧率提示
-if (iv != null && S.frames > 3) {
-$("rateHint").textContent = (1000 / iv).toFixed(1) + " 帧/秒 · 窗口 60s";
-}
+    // 网格（4 条横线）
+    ctx.strokeStyle = "#E0EAF5"; ctx.lineWidth = 1;
+    for (var g = 0; g <= 3; g++) {
+      var gy = Math.round((H - 8) * (g / 3)) + 4.5;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
 
-renderVerdict();
-}
+    var now = performance.now();
+    // 刚启动时按"已有数据跨度"取窗口，避免前 60 秒曲线全挤在右边缘
+    var win = 60000;
+    if (S.samples.length) {
+      var span = now - S.samples[0].t;
+      if (span < 60000) win = Math.max(5000, span + 1500);
+    }
+    var x0 = now - win;
+    var pts = [];
+    for (var i = 0; i < S.samples.length; i++) {
+      if (S.samples[i].t >= x0) pts.push(S.samples[i]);
+    }
+    if (pts.length < 2) {
+      ctx.fillStyle = "#93A7BE"; ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+      ctx.fillText("等待数据…", 2, H / 2 + 4);
+      return;
+    }
 
-function renderVerdict() {
-var el = $("verdict");
-var txt = "", cls = "verdict show";
-var maxPkt = S.pktLens.length ? Math.max.apply(null, S.pktLens) : 0;
-var minPkt = S.pktLens.length ? Math.min.apply(null, S.pktLens) : 0;
+    function px(t) { return (t - x0) / win * W; }
+    function py(v) {
+      var r = (v - lo) / (hi - lo);
+      if (r < 0) r = 0; if (r > 1) r = 1;
+      return H - 6 - r * (H - 12);
+    }
 
-if (S.frames > 5) {
-var al = avg(S.samples.slice(-25).map(function (s) { return s.len + 1; }));
-if (al >= 36 && maxPkt >= 36) {
-txt = "帧完整：解析 " + S.frames + " 帧，平均 " + Math.round(al) + " B，MTU 足够。";
-} else if (maxPkt <= 24 && al < 30) {
-txt = "帧偏短（平均 " + Math.round(al) + " B）：疑似 MTU 偏小但仍收到了 \\n，检查是否有字段被吞。";
-cls = "verdict show mid";
-} else {
-txt = "帧解析正常，但长度波动：" + minPkt + "–" + maxPkt + " B，检查是否有丢包。";
-cls = "verdict show mid";
-}
-} else if (S.pkts > 2 && S.frames === 0) {
-if (maxPkt <= 20) {
-txt = "只收到 ≤20 B 的包、且 0 帧可解析 —— 典型 MTU=23 截断：notify 不分片，帧被切掉，\\n 永远到不了。串口看「协商 MTU=」，需 ≥43。";
-} else {
-txt = "收到 " + S.bytes + " B 但 0 帧合法：检查帧格式（应为 P/T/V/L，A 可选，末尾 \\n）。";
-}
-cls = "verdict show bad";
-} else if (S.tail > 0 && S.frames === 0) {
-txt = "有残帧被丢弃、无完整帧：多半是截断或缺 \\n。";
-cls = "verdict show bad";
-} else {
-el.className = "verdict"; el.textContent = ""; return;
-}
-el.className = cls; el.textContent = txt;
-}
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+    ctx.beginPath();
+    var started = false, latest = null;
+    for (var k = 0; k < pts.length; k++) {
+      var val = pts[k][key];
+      if (val == null) continue;
+      var X = px(pts[k].t), Y = py(val);
+      if (!started) { ctx.moveTo(X, Y); started = true; } else { ctx.lineTo(X, Y); }
+      latest = { x: X, y: Y, v: val };
+    }
+    ctx.stroke();
 
-// ---------- BLE ----------
-function onPacket(dv) {
-var bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
-var text = new TextDecoder("utf-8").decode(bytes);
-S.bytes += bytes.length; S.pkts++;
-S.pktLens.push(bytes.length);
-if (S.pktLens.length > 120) S.pktLens.shift();
-S.lastPkt = text; S.lastPktLen = bytes.length; S.lastFeed = performance.now();
-feed(text);
-renderDiag();
-}
+    if (latest) {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(latest.x, latest.y, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#8FA3BA"; ctx.font = '10px "Segoe UI",sans-serif';
+      ctx.fillText(hi + "", 2, 11);
+      ctx.fillText(lo + "", 2, H - 2);
+    }
+  }
 
-function onNotify(ev) { onPacket(ev.target.value); }
+  function drawCharts() {
+    drawChart($("cP"), "p",    0,   7.5, "#1B4D8F");
+    drawChart($("cT"), "temp", 30,  42,  "#0E7490");
+    drawChart($("cV"), "v",    0,   0.8, "#3B82F6");
+  }
 
-function onDisconnected() {
-S.connected = false;
-setStatus("已断开", "err");
-$("btnT").disabled = $("btnB").disabled = $("btnS").disabled = true;
-$("btnConnect").textContent = "重新连接 ALM-C3";
-log("设备已断开", "bad");
-}
+  // ---------- 渲染：诊断 ----------
+  function avg(arr) {
+    if (!arr.length) return null;
+    var s = 0; for (var i = 0; i < arr.length; i++) s += arr[i];
+    return s / arr.length;
+  }
 
-function connect() {
-banner("");
-if (location.protocol === "file:") {
-banner("当前以 file:// 打开，浏览器禁用 Web Bluetooth。请在本目录运行 python -m http.server 8000，再访问 http://localhost:8000/ble_monitor_r3.html");
-return;
-}
-if (!navigator.bluetooth) {
-banner("此浏览器不支持 Web Bluetooth。请用桌面版 Chrome 或 Edge，并通过 http://localhost 打开。");
-return;
-}
+  function renderDiag() {
+    $("dBytes").textContent = S.bytes;
+    $("dPkts").textContent = S.pkts;
+    $("dFrames").textContent = S.frames;
+    $("dBad").textContent = S.bad + " / " + S.tail + " / " + S.ovf;
 
-var btn = $("btnConnect");
-btn.disabled = true;
-setStatus("正在选择设备…");
+    var iv = avg(S.intervals);
+    $("dInterval").textContent = iv == null ? "—" : Math.round(iv) + " ms";
 
-navigator.bluetooth.requestDevice({
-filters: [{ services: [SERVICE_UUID] }],
-optionalServices: [SERVICE_UUID]
-}).then(function (d) {
-S.device = d;
-setStatus("连接中 " + (d.name || ""));
-d.addEventListener("gattserverdisconnected", onDisconnected);
-return d.gatt.connect();
-}).then(function (srv) {
-S.server = srv;
-return srv.getPrimaryService(SERVICE_UUID);
-}).then(function (svc) {
-return Promise.all([svc.getCharacteristic(NOTIFY_UUID), svc.getCharacteristic(CMD_UUID)]);
-}).then(function (chars) {
-S.notify = chars[0]; S.cmd = chars[1];
-S.notify.addEventListener("characteristicvaluechanged", onNotify);
-return S.notify.startNotifications();
-}).then(function () {
-S.connected = true;
-setStatus("已连接 " + (S.device.name || ""), "on");
-$("btnT").disabled = $("btnB").disabled = $("btnS").disabled = false;
-$("btnConnect").textContent = "已连接";
-log("已连接 " + (S.device.name || "ALM-C3") + "，开始接收通知", "sys");
-}).catch(function (e) {
-if (e && e.name === "NotFoundError") {
-banner("没有选中设备。注意：上电后要约 12 秒才开广播，串口出现「BLE 已广播」后再连接。");
-} else {
-banner("连接失败：" + (e && e.message ? e.message : String(e)));
-}
-setStatus("未连接");
-log("连接失败：" + (e && e.message ? e.message : e), "bad");
-}).finally(function () {
-btn.disabled = false;
-});
-}
+    var lens = S.samples.slice(-25).map(function (s) { return s.len; });
+    var al = avg(lens);
+    // s.len 是帧文本长度，空中包还要加 '\n'，统一按含帧尾显示
+    $("dLen").textContent = al == null ? "—" : Math.round(al + 1) + " B";
 
-function send(c) {
-if (!S.cmd || !S.connected) return;
-var u8 = new TextEncoder().encode(c);
-S.cmd.writeValue(u8).then(function () {
-log("已下发命令 " + c, "sys");
-}).catch(function (e) {
-log("命令 " + c + " 发送失败：" + (e && e.message ? e.message : e), "bad");
-});
-}
+    if (S.pktLens.length) {
+      var mn = Math.min.apply(null, S.pktLens), mx = Math.max.apply(null, S.pktLens);
+      $("dPkt").textContent = (mn === mx ? mn : mn + "–" + mx) + " B";
+    } else {
+      $("dPkt").textContent = "—";
+    }
 
-// ---------- 模拟 ----------
-function simTick() {
-var t = (performance.now() - S.simStart) / 1000;
-var cyc = (t % 60) / 15; // 0–4，每 15s 一个场景
-var p, temp, v, l, ax, ay, az;
+    $("dRaw").textContent = S.lastPkt
+      ? S.lastPktLen + " B\n" + S.lastPkt
+      : "尚无数据";
 
-if (cyc < 1) { // 正常
-p = 0.55 + Math.random() * 0.12;
-temp = 36.3 + Math.random() * 0.12;
-v = 0.028 + Math.random() * 0.012;
-ax = -4 + Math.random(); ay = 8 + Math.random(); az = 2 + Math.random();
-l = 0;
-} else if (cyc < 2) { // 升温：跨 37.5
-p = 0.75 + Math.random() * 0.1;
-temp = 36.4 + (cyc - 1) * 1.9;
-v = 0.05 + Math.random() * 0.01;
-ax = -3 + Math.random(); ay = 9 + Math.random(); az = 2.5 + Math.random();
-l = temp >= 37.5 ? 1 : 0;
-} else if (cyc < 3) { // 过载：跨 5kg
-p = 5.0 + (cyc - 2) * 0.6;
-temp = 36.9 + Math.random() * 0.1;
-v = 0.28 + Math.random() * 0.08;
-ax = -5 + Math.random(); ay = 7.5 + Math.random(); az = 1.8 + Math.random();
-l = p >= 5 ? 1 : 0;
-} else { // L2：7kg + 39℃
-p = 7.0;
-temp = 39.1 + Math.random() * 0.2;
-v = 0.42 + Math.random() * 0.12;
-ax = -6 + Math.random(); ay = 11 + Math.random(); az = 3 + Math.random();
-l = 2;
-}
+    // 帧率提示
+    if (iv != null && S.frames > 3) {
+      $("rateHint").textContent = (1000 / iv).toFixed(1) + " 帧/秒 · 窗口 60s";
+    }
 
-var line = "P:" + p.toFixed(1) + " T:" + temp.toFixed(1) + " V:" + v.toFixed(2) + " L:" + l +
-" A:" + ax.toFixed(1) + "/" + ay.toFixed(1) + "/" + az.toFixed(1);
+    renderVerdict();
+  }
 
-S.bytes += line.length + 1; S.pkts++;
-S.lastFeed = performance.now();
+  function renderVerdict() {
+    var el = $("verdict");
+    var txt = "", cls = "verdict show";
+    var maxPkt = S.pktLens.length ? Math.max.apply(null, S.pktLens) : 0;
+    var minPkt = S.pktLens.length ? Math.min.apply(null, S.pktLens) : 0;
 
-if ($("simTrunc").checked) { // 模拟 MTU=23：只发前 20 字节、不带 \n
-var cut = line.slice(0, 20);
-S.lastPkt = cut; S.lastPktLen = cut.length;
-S.pktLens.push(cut.length); if (S.pktLens.length > 120) S.pktLens.shift();
-feed(cut);
-renderDiag();
-} else {
-S.lastPkt = line; S.lastPktLen = line.length + 1;
-S.pktLens.push(line.length + 1); if (S.pktLens.length > 120) S.pktLens.shift();
-feed(line + "\n");
-}
-}
+    if (S.frames > 5) {
+      var al = avg(S.samples.slice(-25).map(function (s) { return s.len + 1; }));
+      if (al >= 36 && maxPkt >= 36) {
+        txt = "帧完整：解析 " + S.frames + " 帧，平均 " + Math.round(al) + " B，MTU 足够。";
+      } else if (maxPkt <= 24 && al < 30) {
+        txt = "帧偏短（平均 " + Math.round(al) + " B）：疑似 MTU 偏小但仍收到了 \\n，检查是否有字段被吞。";
+        cls = "verdict show mid";
+      } else {
+        txt = "帧解析正常，但长度波动：" + minPkt + "–" + maxPkt + " B，检查是否有丢包。";
+        cls = "verdict show mid";
+      }
+    } else if (S.pkts > 2 && S.frames === 0) {
+      if (maxPkt <= 20) {
+        txt = "只收到 ≤20 B 的包、且 0 帧可解析 —— 典型 MTU=23 截断：notify 不分片，帧被切掉，\\n 永远到不了。串口看「协商 MTU=」，需 ≥43。";
+      } else {
+        txt = "收到 " + S.bytes + " B 但 0 帧合法：检查帧格式（应为 P/T/V/L，A 可选，末尾 \\n）。";
+      }
+      cls = "verdict show bad";
+    } else if (S.tail > 0 && S.frames === 0) {
+      txt = "有残帧被丢弃、无完整帧：多半是截断或缺 \\n。";
+      cls = "verdict show bad";
+    } else {
+      el.className = "verdict"; el.textContent = ""; return;
+    }
+    el.className = cls; el.textContent = txt;
+  }
 
-function toggleSim() {
-if (S.simTimer) {
-clearInterval(S.simTimer); S.simTimer = null;
-$("btnSim").textContent = "模拟数据";
-log("模拟已停止", "sys");
-return;
-}
-S.simStart = performance.now();
-S.simTimer = setInterval(simTick, 200);
-S.connected = false;
-setStatus("模拟模式（未连硬件）", "on");
-$("btnSim").textContent = "停止模拟";
-log("模拟开始：200 ms/帧，60 s 一个循环（正常→升温→过载→L2）", "sys");
-}
+  // ---------- BLE ----------
+  function onPacket(dv) {
+    var bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+    var text = new TextDecoder("utf-8").decode(bytes);
+    S.bytes += bytes.length; S.pkts++;
+    S.pktLens.push(bytes.length);
+    if (S.pktLens.length > 120) S.pktLens.shift();
+    S.lastPkt = text; S.lastPktLen = bytes.length; S.lastFeed = performance.now();
+    feed(text);
+    renderDiag();
+  }
 
-// ---------- 导出 ----------
-function exportCsv() {
-if (!S.samples.length) return;
-var rows = [["wall_iso", "p_kg", "t_c", "v_g", "level", "ax_deg", "ay_deg", "az_deg", "r", "raw"]];
-S.samples.forEach(function (s) {
-rows.push([
-new Date(s.wall).toISOString(), s.p, s.temp, s.v, s.l,
-s.ax == null ? "" : s.ax, s.ay == null ? "" : s.ay, s.az == null ? "" : s.az,
-s.r == null ? "" : s.r, '"' + s.raw.replace(/"/g, '""') + '"'
-]);
-});
-var csv = rows.map(function (r) { return r.join(","); }).join("\r\n");
-var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-var a = document.createElement("a");
-a.href = URL.createObjectURL(blob);
-a.download = "alm_r3_" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".csv";
-a.click();
-setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-log("已导出 " + S.samples.length + " 行 CSV", "sys");
-}
+  function onNotify(ev) { onPacket(ev.target.value); }
 
-// ---------- 清空 ----------
-function clearAll() {
-S.frames = S.bad = S.bytes = S.pkts = S.tail = S.ovf = 0;
-S.pktLens = []; S.intervals = []; S.samples = []; S.buf = ""; S.bufStart = 0;
-S.lastFrameAt = 0; S.lastPkt = ""; S.lastPktLen = 0;
-$("log").innerHTML = ""; S.logs = 0; $("logCount").textContent = "0 行";
-$("vP").innerHTML = '—<span class="u">kg</span>';
-$("vT").innerHTML = '—<span class="u">℃</span>';
-$("vV").innerHTML = '—<span class="u">g</span>';
-$("vR").textContent = "—";
-$("vAX").textContent = $("vAY").textContent = $("vAZ").textContent = "—";
-$("lastP").textContent = $("lastT").textContent = $("lastV").textContent = "—";
-$("pill").className = "pill"; $("pill").textContent = "无数据";
-$("rateHint").textContent = "等待首帧";
-$("btnCsv").disabled = true;
-$("verdict").className = "verdict";
-renderDiag(); drawCharts();
-}
+  function onDisconnected() {
+    S.connected = false;
+    setStatus("已断开", "err");
+    $("btnT").disabled = $("btnB").disabled = $("btnS").disabled = true;
+    $("btnConnect").textContent = "重新连接 ALM-C3";
+    log("设备已断开", "bad");
+  }
 
-// ---------- 绑定 ----------
-$("btnConnect").addEventListener("click", connect);
-$("btnT").addEventListener("click", function () { send("T"); });
-$("btnB").addEventListener("click", function () { send("B"); });
-$("btnS").addEventListener("click", function () { send("S"); });
-$("btnSim").addEventListener("click", toggleSim);
-$("btnCsv").addEventListener("click", exportCsv);
-$("btnClear").addEventListener("click", clearAll);
+  function connect() {
+    banner("");
+    if (location.protocol === "file:") {
+      banner("当前以 file:// 打开，浏览器禁用 Web Bluetooth。请在本目录运行 python -m http.server 8000，再访问 http://localhost:8000/ble-monitor.html");
+      return;
+    }
+    if (!navigator.bluetooth) {
+      banner("此浏览器不支持 Web Bluetooth。请用桌面版 Chrome 或 Edge，并通过 http://localhost 打开。");
+      return;
+    }
 
-setInterval(function () {
-if (S.samples.length) $("btnCsv").disabled = false;
-drawCharts();
-renderDiag();
-}, 500);
+    var btn = $("btnConnect");
+    btn.disabled = true;
+    setStatus("正在选择设备…");
 
-window.addEventListener("resize", drawCharts);
+    navigator.bluetooth.requestDevice({
+      filters: [{ services: [SERVICE_UUID] }],
+      optionalServices: [SERVICE_UUID]
+    }).then(function (d) {
+      S.device = d;
+      setStatus("连接中 " + (d.name || ""));
+      d.addEventListener("gattserverdisconnected", onDisconnected);
+      return d.gatt.connect();
+    }).then(function (srv) {
+      S.server = srv;
+      return srv.getPrimaryService(SERVICE_UUID);
+    }).then(function (svc) {
+      return Promise.all([svc.getCharacteristic(NOTIFY_UUID), svc.getCharacteristic(CMD_UUID)]);
+    }).then(function (chars) {
+      S.notify = chars[0]; S.cmd = chars[1];
+      S.notify.addEventListener("characteristicvaluechanged", onNotify);
+      return S.notify.startNotifications();
+    }).then(function () {
+      S.connected = true;
+      setStatus("已连接 " + (S.device.name || ""), "on");
+      $("btnT").disabled = $("btnB").disabled = $("btnS").disabled = false;
+      $("btnConnect").textContent = "已连接";
+      log("已连接 " + (S.device.name || "ALM-C3") + "，开始接收通知", "sys");
+    }).catch(function (e) {
+      if (e && e.name === "NotFoundError") {
+        banner("没有选中设备。注意：上电后要约 12 秒才开广播，串口出现「BLE 已广播」后再连接。");
+      } else {
+        banner("连接失败：" + (e && e.message ? e.message : String(e)));
+      }
+      setStatus("未连接");
+      log("连接失败：" + (e && e.message ? e.message : e), "bad");
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  }
 
-// 打开即检测协议
-if (location.protocol === "file:") {
-banner("当前以 file:// 打开，浏览器禁用 Web Bluetooth。请在本目录运行 python -m http.server 8000，再访问 http://localhost:8000/ble_monitor_r3.html");
-} else if (!navigator.bluetooth) {
-banner("此浏览器没有 Web Bluetooth。桌面版 Chrome / Edge 可用；Firefox、Safari 不支持。");
-}
+  function send(c) {
+    if (!S.cmd || !S.connected) return;
+    var u8 = new TextEncoder().encode(c);
+    S.cmd.writeValue(u8).then(function () {
+      log("已下发命令 " + c, "sys");
+    }).catch(function (e) {
+      log("命令 " + c + " 发送失败：" + (e && e.message ? e.message : e), "bad");
+    });
+  }
 
-drawCharts();
-log("页面就绪。r3 帧格式：P/T/V/L + 可选 A，末尾 \\n", "sys");
+  // ---------- 模拟 ----------
+  function simTick() {
+    var t = (performance.now() - S.simStart) / 1000;
+    var cyc = (t % 60) / 12;           // 0–5，每 12s 一个场景：正常→升温→过载→L2→跌倒
+    var p, temp, v, l, ax, ay, az;
 
-// ?sim=1 打开即自动跑模拟；?sim=1&trunc=1 复现 MTU=23 截断
-try {
-var qs = new URLSearchParams(location.search);
-if (qs.get("sim") === "1") {
-$("simTrunc").checked = qs.get("trunc") === "1";
-toggleSim();
-}
-} catch (e) {}
+    if (cyc < 1) {                      // 正常
+      p = 0.55 + Math.random() * 0.12;
+      temp = 36.3 + Math.random() * 0.12;
+      v = 0.028 + Math.random() * 0.012;
+      ax = -4 + Math.random(); ay = 8 + Math.random(); az = 2 + Math.random();
+      l = 0;
+    } else if (cyc < 2) {               // 升温：跨 37.5
+      p = 0.75 + Math.random() * 0.1;
+      temp = 36.4 + (cyc - 1) * 1.9;
+      v = 0.05 + Math.random() * 0.01;
+      ax = -3 + Math.random(); ay = 9 + Math.random(); az = 2.5 + Math.random();
+      l = temp >= 37.5 ? 1 : 0;
+    } else if (cyc < 3) {               // 过载：跨 5kg
+      p = 5.0 + (cyc - 2) * 0.6;
+      temp = 36.9 + Math.random() * 0.1;
+      v = 0.28 + Math.random() * 0.08;
+      ax = -5 + Math.random(); ay = 7.5 + Math.random(); az = 1.8 + Math.random();
+      l = p >= 5 ? 1 : 0;
+    } else if (cyc < 4) {               // L2：7kg + 39℃
+      p = 7.0;
+      temp = 39.1 + Math.random() * 0.2;
+      v = 0.42 + Math.random() * 0.12;
+      ax = -6 + Math.random(); ay = 11 + Math.random(); az = 3 + Math.random();
+      l = 2;
+    } else {                            // 跌倒演示：冲击 → 姿态突变 → 静止
+      var td = (cyc - 4) * 12;          // 本段内 0~12s
+      if (td < 0.6) {                   // 冲击：V 冲高，X/Y 同时大幅变化
+        p = 3.2 + Math.random() * 0.6;
+        temp = 36.6 + Math.random() * 0.1;
+        v = 0.85 + Math.random() * 0.25;
+        ax = 11 + Math.random(); ay = 43 + Math.random() * 3; az = 3;
+        l = 1;                          // 振动瞬时超限，固件同样会判 L1
+      } else if (td < 2.5) {            // 冲击后余震
+        p = 1.6 + Math.random() * 0.4;
+        temp = 36.6 + Math.random() * 0.1;
+        v = 0.12 + Math.random() * 0.08;
+        ax = 12; ay = 44; az = 3;
+        l = 0;
+      } else {                          // 倒地静止
+        p = 0.4 + Math.random() * 0.08;
+        temp = 36.5 + Math.random() * 0.1;
+        v = 0.018 + Math.random() * 0.008;
+        ax = 12; ay = 44; az = 3;
+        l = 0;
+      }
+    }
+
+    var line = "P:" + p.toFixed(1) + " T:" + temp.toFixed(1) + " V:" + v.toFixed(2) + " L:" + l +
+               " A:" + ax.toFixed(1) + "/" + ay.toFixed(1) + "/" + az.toFixed(1);
+
+    S.bytes += line.length + 1; S.pkts++;
+    S.lastFeed = performance.now();
+
+    if ($("simTrunc").checked) {        // 模拟 MTU=23：只发前 20 字节、不带 \n
+      var cut = line.slice(0, 20);
+      S.lastPkt = cut; S.lastPktLen = cut.length;
+      S.pktLens.push(cut.length); if (S.pktLens.length > 120) S.pktLens.shift();
+      feed(cut);
+      renderDiag();
+    } else {
+      S.lastPkt = line; S.lastPktLen = line.length + 1;
+      S.pktLens.push(line.length + 1); if (S.pktLens.length > 120) S.pktLens.shift();
+      feed(line + "\n");
+    }
+  }
+
+  function toggleSim() {
+    if (S.simTimer) {
+      clearInterval(S.simTimer); S.simTimer = null;
+      $("btnSim").textContent = "模拟数据";
+      log("模拟已停止", "sys");
+      return;
+    }
+    S.simStart = performance.now();
+    S.simTimer = setInterval(simTick, 200);
+    S.connected = false;
+    setStatus("模拟模式（未连硬件）", "on");
+    $("btnSim").textContent = "停止模拟";
+    log("模拟开始：200 ms/帧，60 s 一个循环（正常→升温→过载→L2→跌倒）", "sys");
+  }
+
+  // ---------- 导出 ----------
+  function exportCsv() {
+    if (!S.samples.length) return;
+    var rows = [["wall_iso", "p_kg", "t_c", "v_g", "level", "ax_deg", "ay_deg", "az_deg", "r_raw", "r_calc", "raw"]];
+    S.samples.forEach(function (s) {
+      rows.push([
+        new Date(s.wall).toISOString(), s.p, s.temp, s.v, s.l,
+        s.ax == null ? "" : s.ax, s.ay == null ? "" : s.ay, s.az == null ? "" : s.az,
+        s.r == null ? "" : s.r, s.rc == null ? "" : s.rc, '"' + s.raw.replace(/"/g, '""') + '"'
+      ]);
+    });
+    var csv = rows.map(function (r) { return r.join(","); }).join("\r\n");
+    var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "alm_r3_" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".csv";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    log("已导出 " + S.samples.length + " 行 CSV", "sys");
+  }
+
+  // ---------- 清空 ----------
+  function clearAll() {
+    S.frames = S.bad = S.bytes = S.pkts = S.tail = S.ovf = 0;
+    S.pktLens = []; S.intervals = []; S.samples = []; S.buf = ""; S.bufStart = 0;
+    S.lastFrameAt = 0; S.lastPkt = ""; S.lastPktLen = 0;
+    $("log").innerHTML = ""; S.logs = 0; $("logCount").textContent = "0 行";
+    $("vP").innerHTML = '—<span class="u">kg</span>';
+    $("vT").innerHTML = '—<span class="u">℃</span>';
+    $("vV").innerHTML = '—<span class="u">g</span>';
+    $("vR").innerHTML = '—<span class="u">%</span>';
+    $("vR").className = "v num";
+    $("nR").textContent = "页面启发式计算";
+    $("rImp").style.width = $("rPos").style.width = $("rStl").style.width = "0%";
+    $("rImp").className = $("rPos").className = $("rStl").className = "";
+    $("rHint").textContent = "未检测到冲击事件";
+    $("lastP").textContent = $("lastT").textContent = $("lastV").textContent = "—";
+
+    FK.base = 0.02; FK.peak = 0; FK.eventAt = 0; FK.eventOn = false;
+    FK.refX = FK.refY = null; FK.dAng = 0; FK.still = false; FK.stillAt = 0;
+    FK.score = 0; FK.imp = 0; FK.pos = 0; FK.stl = 0;
+    $("pill").className = "pill"; $("pill").textContent = "无数据";
+    $("rateHint").textContent = "等待首帧";
+    $("btnCsv").disabled = true;
+    $("verdict").className = "verdict";
+    renderDiag(); drawCharts();
+  }
+
+  // ---------- 绑定 ----------
+  $("btnConnect").addEventListener("click", connect);
+  $("btnT").addEventListener("click", function () { send("T"); });
+  $("btnB").addEventListener("click", function () { send("B"); });
+  $("btnS").addEventListener("click", function () { send("S"); });
+  $("btnSim").addEventListener("click", toggleSim);
+  $("btnCsv").addEventListener("click", exportCsv);
+  $("btnClear").addEventListener("click", clearAll);
+
+  setInterval(function () {
+    if (S.samples.length) $("btnCsv").disabled = false;
+    drawCharts();
+    renderDiag();
+  }, 500);
+
+  window.addEventListener("resize", drawCharts);
+
+  // 打开即检测协议
+  if (location.protocol === "file:") {
+    banner("当前以 file:// 打开，浏览器禁用 Web Bluetooth。请在本目录运行 python -m http.server 8000，再访问 http://localhost:8000/ble-monitor.html");
+  } else if (!navigator.bluetooth) {
+    banner("此浏览器没有 Web Bluetooth。桌面版 Chrome / Edge 可用；Firefox、Safari 不支持。");
+  }
+
+  drawCharts();
+  log("页面就绪。r3 帧：P/T/V/L + 可选 A，末尾 \\n；跌倒概率由页面自算", "sys");
+
+  // ?sim=1 打开即自动跑模拟；?sim=1&trunc=1 复现 MTU=23 截断
+  try {
+    var qs = new URLSearchParams(location.search);
+    if (qs.get("sim") === "1") {
+      $("simTrunc").checked = qs.get("trunc") === "1";
+      toggleSim();
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
