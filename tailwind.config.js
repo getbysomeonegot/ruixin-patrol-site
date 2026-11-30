@@ -4,15 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#F4F2EC',
-        card: '#FBFAF6',
-        ink: '#111614',
-        soft: '#5C6360',
-        line: '#DCD8CD',
-        pine: '#16453B',
-        pine2: '#2E6A5B',
-        mint: '#DFEAE4',
-        clay: '#C5744B',
+        paper: '#F8FAFC',
+        card: '#FFFFFF',
+        ink: '#0F172A',
+        soft: '#475569',
+        line: '#DBE7F5',
+        pine: '#1E3A8A',
+        pine2: '#3B82F6',
+        mint: '#DBEAFE',
+        clay: '#3B82F6',
       },
       fontFamily: {
         display: ['Fraunces', '"Noto Serif SC"', '"Source Han Serif SC"', '"Songti SC"', 'SimSun', 'serif'],

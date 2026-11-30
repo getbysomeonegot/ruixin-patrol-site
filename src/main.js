@@ -241,3 +241,13 @@ resetButton.addEventListener('click', () => {
   resetPhoneState();
   hideToast();
 });
+
+// ---------- 折叠面板：纯前端状态，无网络请求 ----------
+document.querySelectorAll('.acc-head').forEach((head) => {
+  head.addEventListener('click', () => {
+    const acc = head.closest('.acc');
+    if (!acc) return;
+    const isOpen = acc.classList.toggle('is-open');
+    head.setAttribute('aria-expanded', String(isOpen));
+  });
+});
